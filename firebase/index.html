@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مشروع الاستضافة السحابية | Firebase Firestore</title>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --accent: #38bdf8;
+            --accent-hover: #0284c7;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --success: #22c55e;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background-image: radial-gradient(circle at top right, rgba(56, 189, 248, 0.12), transparent 40%),
+                              radial-gradient(circle at bottom left, rgba(14, 165, 233, 0.08), transparent 40%);
+        }
+
+        .container {
+            max-width: 850px;
+            width: 100%;
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 20px;
+            padding: 40px 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            padding: 6px 16px;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 16px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            margin-bottom: 12px;
+            background: linear-gradient(90deg, #ffffff, #38bdf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        p.subtitle {
+            color: var(--muted);
+            font-size: 1.05rem;
+            margin-bottom: 30px;
+        }
+
+        .team-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 35px;
+        }
+
+        .member-card {
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 20px;
+            border-radius: 14px;
+            transition: transform 0.2s, border-color 0.2s;
+        }
+
+        .member-card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+        }
+
+        .avatar {
+            width: 50px;
+            height: 50px;
+            margin: 0 auto 12px;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+        }
+
+        .member-name {
+            font-size: 1.1rem;
+            font-weight: 600;
+        }
+
+        .member-role {
+            font-size: 0.85rem;
+            color: var(--muted);
+            margin-top: 4px;
+        }
+
+        .test-box {
+            background: rgba(15, 23, 42, 0.7);
+            border: 1px solid rgba(56, 189, 248, 0.2);
+            border-radius: 16px;
+            padding: 25px;
+            text-align: right;
+        }
+
+        .test-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .test-box h3 {
+            color: var(--accent);
+            font-size: 1.1rem;
+        }
+
+        .status-pill {
+            font-size: 0.8rem;
+            padding: 4px 12px;
+            border-radius: 20px;
+            background: rgba(148, 163, 184, 0.15);
+            color: var(--muted);
+        }
+
+        .status-pill.ok {
+            background: rgba(34, 197, 94, 0.15);
+            color: var(--success);
+        }
+
+        .status-pill.warn {
+            background: rgba(245, 158, 11, 0.15);
+            color: var(--warning);
+        }
+
+        .status-pill.err {
+            background: rgba(239, 68, 68, 0.15);
+            color: var(--error);
+        }
+
+        .form-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        input[type="text"] {
+            flex: 1;
+            min-width: 220px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            background: var(--card);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+        }
+
+        input[type="text"]:focus {
+            border-color: var(--accent);
+        }
+
+        button {
+            padding: 12px 24px;
+            border-radius: 10px;
+            border: none;
+            background: var(--accent);
+            color: #0f172a;
+            font-weight: bold;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            background: var(--accent-hover);
+            color: #fff;
+        }
+
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .records-list {
+            margin-top: 18px;
+            list-style: none;
+        }
+
+        .records-list li {
+            background: rgba(255, 255, 255, 0.04);
+            padding: 10px 14px;
+            border-radius: 8px;
+            margin-bottom: 8px;
+            display: flex;
+            justify-content: space-between;
+            border-right: 3px solid var(--accent);
+            font-size: 0.95rem;
+        }
+
+        .footer {
+            margin-top: 25px;
+            color: var(--muted);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="badge">🔥 تكليف الاستضافة السحابية | Firebase Hosting + Firestore</div>
+        <h1>مشروع استضافة الويب وقواعد البيانات</h1>
+        <p class="subtitle">نسخة مرتبطة بقاعدة بيانات Firebase Firestore لحفظ البيانات بشكل دائم</p>
+
+        <div class="team-grid">
+            <div class="member-card">
+                <div class="avatar">ع</div>
+                <div class="member-name">عبدالرؤوف قحطان</div>
+                <div class="member-role">إعداد وتنفيذ المشروع</div>
+            </div>
+            <div class="member-card">
+                <div class="avatar">ع</div>
+                <div class="member-name">عبدالرحمن الجعدي</div>
+                <div class="member-role">إعداد وتنفيذ المشروع</div>
+            </div>
+            <div class="member-card">
+                <div class="avatar">خ</div>
+                <div class="member-name">خالد الصفري</div>
+                <div class="member-role">إعداد وتنفيذ المشروع</div>
+            </div>
+        </div>
+
+        <div class="test-box">
+            <div class="test-header">
+                <h3>🧪 سجل اختبار حفظ البيانات (Firebase Firestore)</h3>
+                <span id="dbStatus" class="status-pill">جاري الاتصال...</span>
+            </div>
+            <div class="form-group">
+                <input type="text" id="testInput" placeholder="أدخل قيمة اختبار مميزة (مثال: عبدالرؤوف - كود 2026)">
+                <button id="saveBtn">حفظ في Firebase</button>
+            </div>
+            <ul class="records-list" id="recordsList"></ul>
+        </div>
+
+        <div class="footer">
+            جميع الحقوق محفوظة © 2026 | متصل بـ Firebase Firestore
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+        import {
+            getFirestore,
+            collection,
+            addDoc,
+            getDocs,
+            query,
+            orderBy,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        // ============================================================
+        // استبدل القيم التالية بإعدادات مشروعك من Firebase Console:
+        // Project Settings -> Your apps -> Web app -> firebaseConfig
+        // ============================================================
+        const firebaseConfig = {
+            apiKey: "YOUR_API_KEY",
+            authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+            projectId: "YOUR_PROJECT_ID",
+            storageBucket: "YOUR_PROJECT_ID.appspot.com",
+            messagingSenderId: "YOUR_SENDER_ID",
+            appId: "YOUR_APP_ID"
+        };
+
+        const recordsList = document.getElementById('recordsList');
+        const testInput = document.getElementById('testInput');
+        const saveBtn = document.getElementById('saveBtn');
+        const dbStatus = document.getElementById('dbStatus');
+
+        function setStatus(text, type) {
+            dbStatus.textContent = text;
+            dbStatus.className = `status-pill ${type}`;
+        }
+
+        function renderItems(items) {
+            recordsList.innerHTML = '';
+            if (items.length === 0) {
+                const li = document.createElement('li');
+                li.textContent = 'لا توجد سجلات محفوظة بعد.';
+                li.style.color = '#94a3b8';
+                recordsList.appendChild(li);
+                return;
+            }
+            items.forEach(item => {
+                const li = document.createElement('li');
+                const textSpan = document.createElement('span');
+                textSpan.textContent = item.text;
+                const timeSpan = document.createElement('span');
+                timeSpan.style.color = '#94a3b8';
+                timeSpan.style.fontSize = '0.8rem';
+                timeSpan.textContent = item.time || '';
+                li.appendChild(textSpan);
+                li.appendChild(timeSpan);
+                recordsList.appendChild(li);
+            });
+        }
+
+        if (firebaseConfig.apiKey === "YOUR_API_KEY") {
+            setStatus('يرجى إضافة إعدادات firebaseConfig في الكود', 'warn');
+            saveBtn.disabled = true;
+        } else {
+            const app = initializeApp(firebaseConfig);
+            const db = getFirestore(app);
+            const recordsCol = collection(db, 'hosting_records');
+
+            async function loadRecords() {
+                try {
+                    const q = query(recordsCol, orderBy('createdAt', 'desc'));
+                    const snapshot = await getDocs(q);
+                    const items = snapshot.docs.map(doc => doc.data());
+                    renderItems(items);
+                    setStatus('متصل بـ Firebase Firestore ✓', 'ok');
+                } catch (err) {
+                    console.error(err);
+                    setStatus('خطأ في الاتصال بقاعدة البيانات (راجع قواعد Firestore)', 'err');
+                }
+            }
+
+            async function addRecord() {
+                const val = testInput.value.trim();
+                if (!val) return;
+                saveBtn.disabled = true;
+                try {
+                    const now = new Date().toLocaleString('ar-YE');
+                    await addDoc(recordsCol, {
+                        text: val,
+                        time: now,
+                        createdAt: serverTimestamp()
+                    });
+                    testInput.value = '';
+                    await loadRecords();
+                } catch (err) {
+                    console.error(err);
+                    setStatus('فشل الحفظ: تأكد من صلاحيات Firestore Rules', 'err');
+                } finally {
+                    saveBtn.disabled = false;
+                }
+            }
+
+            saveBtn.addEventListener('click', addRecord);
+            testInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') addRecord();
+            });
+
+            loadRecords();
+        }
+    </script>
+</body>
+</html>
+
